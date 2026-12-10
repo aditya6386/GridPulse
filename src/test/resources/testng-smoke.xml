@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="GridPulse Smoke Suite" parallel="methods" thread-count="2">
+    <listeners>
+        <listener class-name="com.gridpulse.listeners.RetryAnnotationTransformer"/>
+        <listener class-name="com.gridpulse.listeners.TestFailureListener"/>
+    </listeners>
+
+    <test name="Single Browser Smoke">
+        <packages>
+            <package name="com.gridpulse.tests"/>
+        </packages>
+    </test>
+</suite>

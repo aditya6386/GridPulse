@@ -10,6 +10,8 @@ import org.openqa.selenium.logging.LogEntry;
 import org.openqa.selenium.logging.LogType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.testng.IInvokedMethod;
+import org.testng.IInvokedMethodListener;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 import org.testng.Reporter;
@@ -25,17 +27,30 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TestFailureListener implements ITestListener {
+public class TestFailureListener implements IInvokedMethodListener, ITestListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(TestFailureListener.class);
+    private static final String ARTIFACTS_CAPTURED_ATTR = "gridpulse.artifactsCaptured";
     private static final DateTimeFormatter TS_FORMAT =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS").withZone(ZoneOffset.UTC);
 
     @Override
+    public void afterInvocation(IInvokedMethod method, ITestResult result) {
+        if (method.isTestMethod() && result.getStatus() == ITestResult.FAILURE) {
+            captureArtifacts(result);
+        }
+    }
+
+    @Override
     public void onTestFailure(ITestResult result) {
-        if (!DriverFactory.hasDriver()) {
+        captureArtifacts(result);
+    }
+
+    private void captureArtifacts(ITestResult result) {
+        if (Boolean.TRUE.equals(result.getAttribute(ARTIFACTS_CAPTURED_ATTR)) || !DriverFactory.hasDriver()) {
             return;
         }
+        result.setAttribute(ARTIFACTS_CAPTURED_ATTR, Boolean.TRUE);
 
         WebDriver driver = DriverFactory.getDriver();
         String browser = DriverFactory.getBrowserName();
