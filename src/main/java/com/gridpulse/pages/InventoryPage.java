@@ -3,8 +3,13 @@ package com.gridpulse.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import com.gridpulse.config.TestConfig;
+
+import java.time.Duration;
 import java.util.List;
 
 public class InventoryPage extends BasePage {
@@ -45,10 +50,13 @@ public class InventoryPage extends BasePage {
 
     public InventoryPage addProductToCart(String productName) {
         List<WebElement> items = waits.allVisible(INVENTORY_ITEMS);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(TestConfig.explicitWaitSeconds()));
         for (WebElement item : items) {
             String title = item.findElement(ITEM_NAME).getText().trim();
             if (title.equalsIgnoreCase(productName)) {
-                item.findElement(ADD_TO_CART_BUTTON).click();
+                WebElement button = wait.until(ExpectedConditions.elementToBeClickable(item.findElement(ADD_TO_CART_BUTTON)));
+                button.click();
+                wait.until(d -> "Remove".equalsIgnoreCase(item.findElement(ADD_TO_CART_BUTTON).getText().trim()));
                 return this;
             }
         }

@@ -17,6 +17,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
+import java.util.Map;
 import java.util.logging.Level;
 
 public final class DriverFactory {
@@ -101,7 +102,12 @@ public final class DriverFactory {
                 if (headless) {
                     options.addArguments("--headless=new");
                 }
-                options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
+                options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080", "--guest");
+                options.setExperimentalOption("prefs", Map.of(
+                        "credentials_enable_service", false,
+                        "profile.password_manager_enabled", false,
+                        "profile.password_manager_leak_detection", false
+                ));
                 options.setCapability("goog:loggingPrefs", logPrefs);
                 yield options;
             }
