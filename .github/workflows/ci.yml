@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Compile test suite
+        run: mvn -B test-compile
+
+      - name: Start Selenium Grid
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:4444/wd/hub/status | grep -q '"ready":[[:space:]]*true'; then
+              echo "Selenium Grid is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Run parallel cross-browser suite
+        run: mvn -B test -Dgrid.url=http://localhost:4444/wd/hub -Dheadless=true
+
+      - name: Upload TestNG reports and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gridpulse-test-reports
+          path: |
+            target/surefire-reports
+            target/artifacts
+          if-no-files-found: ignore
+
+      - name: Tear down Selenium Grid
+        if: always()
+        run: docker compose down
